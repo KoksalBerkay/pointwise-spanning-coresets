@@ -1,0 +1,576 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,hmargin=1.35in,vmargin=1.15in,headsep=14pt,footskip=27pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\allowdisplaybreaks[2]
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\OPT}{\operatorname{OPT}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+
+\title[Pointwise spanning coresets]{Pointwise Spanning Coresets for Euclidean Flats}
+\author{K\"oksal Berkay Denkta\c{s}}
+\thanks{ORCID: \href{https://orcid.org/0009-0008-9261-1007}{0009-0008-9261-1007}.}
+\date{18 December 2026}
+\subjclass[2020]{Primary 68U05; Secondary 68Q25, 90C30}
+\keywords{spanning coresets, projective clustering, Euclidean regression, dimension reduction}
+\hypersetup{pdftitle={Pointwise Spanning Coresets for Euclidean Flats},
+  pdfauthor={K\"oksal Berkay Denkta\c{s}}}
+
+\begin{document}
+\begin{abstract}
+For a finite Euclidean point set and any reference \(q\)-flat, I show
+that \(q+1+\lceil(q+1)/\eps\rceil\) input points span a flat of
+dimension at most \(q\) whose distance to \emph{each} input point is
+at most \(1+\eps\) times the reference distance. One such flat
+therefore works for every nonnegative weighting and every
+\(\ell_\rho\) objective, including the maximum. A family of
+orthogonal regular simplices gives a matching order of growth in
+\(q\) and \(\eps\), answering the spanning-coreset question of
+Kerber and Raghvendra. The main step is a least-squares exchange
+argument: a determinant times a power of the residual cancels the
+entering point's leverage when the exchange inequalities are
+summed. I also give the exact worst-case support size for
+approximating a Euclidean median, and a dimension-reduction
+consequence for projective clustering.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+A low-dimensional fit to a point cloud need not pass through any
+input point. A spanning coreset asks a different question from that
+of identifying points on the fit: how many original measurements
+are needed to span some nearly as good fit? A short answer in terms
+of dimension and accuracy, rather than the number of measurements,
+can make it possible to retain the relevant geometry in a much
+smaller ambient space.
+
+For a nonempty finite \(P\subset\R^d\), a flat \(F\), and
+\(1\le \rho<\infty\), write
+\[
+  \mathcal C_{\rho,w}(P,F)
+  =\left(\sum_{p\in P} w_p\,\dist(p,F)^\rho\right)^{1/\rho},
+  \qquad w_p\ge 0.
+\]
+The unweighted \(\rho=\infty\) cost is the largest distance. When
+weights matter at \(\rho=\infty\), the same argument applies to the
+maximum over the points of positive weight. All these objectives
+are monotone in the individual distances.
+
+Kerber and Raghvendra~\cite[\S3]{KR15} asked whether the number of
+points needed to span a near-optimal \(q\)-flat could be made
+linear in \(q\) and inverse accuracy, with no dependence on the
+cost exponent. The question appears in the revision posted on
+June 2, 2015, and in the CCCG paper. Their bound used the subspace
+approximation method of Shyamalkumar and Varadarajan~\cite{SV12}
+and was quadratic in \(q+1\), up to a logarithm. I replace that
+dependence by the optimal order \((q+1)/\eps\). The result does not
+require choosing a cost exponent or finding an optimal reference
+flat first: it compares to any fixed reference flat, one point at
+a time.
+
+\begin{samepage}
+\begin{theorem}[Pointwise spanning coreset]\label{thm:main}
+Let \(P\subset\R^d\) be nonempty and finite. Let \(F\) be an affine
+\(q\)-flat and \(0<\eps\le 1\). There are a subset \(S\subseteq P\)
+and a flat \(G\subseteq\aff(S)\) of dimension at most \(q\) such
+that
+\begin{equation}\label{eq:main}
+  |S|\le q+1+\left\lceil\frac{q+1}{\eps}\right\rceil,
+  \qquad
+  \dist(p,G)\le(1+\eps)\dist(p,F)\quad(p\in P).
+\end{equation}
+If \(\dim\aff(P)\ge q\), then \(G\) can be taken to have dimension
+exactly \(q\). In the linear version, with \(\aff\) replaced by
+\(\Span\), the support bound is \(q+\lceil q/\eps\rceil\).
+\end{theorem}
+\end{samepage}
+
+\begin{theorem}[Lower bound]\label{thm:lower}
+Fix \(q\ge 0\), \(\eps>0\), and an integer \(s\ge 1\). If
+\(s<(q+1)/(2\eps+\eps^2)\), then there is a finite Euclidean point
+set \(P\) and an affine \(q\)-flat \(F\) such that for every
+nonempty \(S\subseteq P\) of size at most \(s\), the unweighted
+\(\ell_\rho\) cost of \(\aff(S)\) is more than \(1+\eps\) times
+that of \(F\), simultaneously for every \(1\le\rho\le\infty\).
+For linear subspaces the same statement holds with \(q\) in place
+of \(q+1\). The statements allow the ambient dimension to grow.
+\end{theorem}
+
+The lower bound compares with the \emph{whole} span, not merely
+with a \(q\)-flat inside it. Together, the bounds show that the
+worst-case affine support size for any one of these objectives is
+\(\Theta((q+1)/\eps)\) for \(0<\eps\le1\); the linear analogue is
+\(\Theta(q/\eps)\) for \(q\ge1\). In particular, they also answer
+Questions~1.12 and~1.13 of Woodruff and Yasuda~\cite{WY25} on
+linear row-space coresets, with the usual rank-at-most convention
+when the data have smaller rank. For \(1<p<2\), earlier work of Woodruff and Yasuda
+already gave a \(\widetilde O(q/\delta)\) spanning upper bound
+for the linear problem~\cite[Theorem~1.9]{WY24}, where
+\(\delta\) is their loss tolerance. In both references, the
+approximation factor is on the \(p\)-th power of the norm: a tolerance \(\delta\) there corresponds
+to \(\eps=(1+\delta)^{1/p}-1\) here. For constant \(p\) the support
+size is \(\Theta(q/\delta)\), and \(q\) is their subspace rank.
+These are existence statements about the span. They are not
+claims that the best weighted fit on \(S\) is good on \(P\), or
+that the weighted sample preserves every cost. In particular the
+strong coresets studied by Lin, Mirrokni, and Woodruff~\cite{LMW26},
+whose work discloses AI assistance, give a different guarantee
+with different sample bounds.
+
+\section{A regression selection lemma}\label{sec:regression}
+
+The selection step is a multiple-response regression with all
+response vectors in the unit ball. The objective used to choose
+the observations is not the objective of the flat-fitting
+problem.
+
+\begin{lemma}\label{lem:regression}
+Let \((x_i,y_i)\), \(i\in I\), be finitely many pairs in
+\(\R^r\times\R^m\), with the \(x_i\) spanning \(\R^r\) and
+\(\norm{y_i}\le1\). Suppose \(s>r\ge1\) are integers. There are a
+set of at most \(s\) pairs and a linear map \(L:\R^r\to\R^m\)
+whose graph is contained in their joint linear span and such that
+\begin{equation}\label{eq:regression}
+  \norm{y_i-Lx_i}^2\le
+  \frac{s(s+1)}{(s-r)(s-r+1)}
+  \le\left(1+\frac{r}{s-r}\right)^2
+  \qquad(i\in I).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Choose an \(s\)-multiset of observations. Its support is what will
+be retained. Use \(j=1,\ldots,s\) for selected occurrences and set
+\begin{gather*}
+ b=1/s,\qquad h=s-r+1,\\
+ M=b\sum_j x_jx_j\T,\qquad
+ Q=\min_T b\sum_j \norm{y_j-Tx_j}^{2}.
+\end{gather*}
+The minimum exists also when \(M\) is singular, since it is a
+finite-dimensional least-squares problem. If one map fits all
+observations exactly, a feature basis of \(r\) observations
+already spans its graph. Otherwise a feature basis followed by
+one observation not fit by the map it determines has positive
+least-squares residual. Pad this selection to length \(s\). This
+gives a positive value of \(\det(M)Q^h\). Choose a multiset
+maximizing this quantity, so \(M\) is invertible and \(0<Q\le1\),
+the upper bound following by fitting the zero map. Put
+\begin{gather*}
+ L=\left(b\sum_j y_jx_j\T\right)M^{-1},\qquad
+ u_i=y_i-Lx_i,\\
+ \ell_i=x_i\T M^{-1}x_i,\qquad
+ \gamma_{ij}=x_i\T M^{-1}x_j.
+\end{gather*}
+The normal equation is \(b\sum_j u_jx_j\T=0\).
+
+Fix an arbitrary entering observation indexed by \(p\).
+For the exchange removing occurrence \(j\) and inserting \(p\),
+write \(M'\) and \(Q'\) for the updated quantities and
+\(K=\det(M')/\det(M)\ge0\). Two exact rank-two exchange
+identities are
+\begin{align}
+  \frac{K-1}{b}
+  &=\ell_p-\ell_j-b\ell_p\ell_j+b\gamma_{pj}^2,
+  \label{eq:det-exchange}\\
+  \frac{K(Q'-Q)}{b}
+  &=(1-b\ell_j)\norm{u_p}^2-(1+b\ell_p)\norm{u_j}^2
+       +2b\gamma_{pj}\ip{u_p}{u_j}.
+  \label{eq:res-exchange}
+\end{align}
+For \eqref{eq:det-exchange}, the matrix determinant lemma, or
+Sylvester's determinant identity, evaluates the update as
+\[
+ \frac{\det(M+b x_px_p\T-bx_jx_j\T)}{\det M}
+ =\det\begin{pmatrix}1+b\ell_p & b\gamma_{pj}\\
+                  -b\gamma_{pj}&1-b\ell_j\end{pmatrix}.
+\]
+For \eqref{eq:res-exchange}, work first with scalar response
+coordinate \(c\). Replacing \(y_{ic}\) by \(u_{ic}\) does not
+change the minimum squared residual for any selection. By the normal equation, the
+augmented Gram matrix before exchanging is
+\(\diag(M,q_c)\) with \(q_c=b\sum_j u_{jc}^2\).
+Start with the invertible \(\diag(M,q_c+1)\), apply the same
+rank-two update to the augmented vectors, and subtract
+\(\det(M')\) to remove the \(1\) in the lower-right entry.
+With \(\alpha_i=u_{ic}\), the resulting determinant divided by
+\(\det M\) is
+\[
+ K q_c +
+ b\bigl((1-b\ell_j)\alpha_p^2-(1+b\ell_p)\alpha_j^2
+              +2b\gamma_{pj}\alpha_p\alpha_j\bigr).
+\]
+Indeed, before the subtraction the two updated leverage terms
+are \(\ell_i+\alpha_i^2/(q_c+1)\) and the cross term is
+\(\gamma_{pj}+\alpha_p\alpha_j/(q_c+1)\); the two quartic
+terms cancel. The final augmented determinant is
+\(\det(M')q_c'\), where \(q_c'\) is the refitted scalar residual.
+This follows by the Schur complement if \(M'\) is invertible.
+If \(M'\) is singular, a vector in its null space is orthogonal
+to every updated feature; extending it by zero shows the
+augmented determinant is zero as well. Sum over \(c\) to obtain
+\eqref{eq:res-exchange}.
+
+Optimality under the exchange gives \(K(Q'/Q)^h\le1\). Since \(h=s-r+1\ge2\), the
+tangent bound \(t^h\ge1+h(t-1)\) for \(t\ge0\) therefore gives
+\begin{equation}\label{eq:H}
+  H_j:=\frac{Q}{h}(K-1)+K(Q'-Q)\le0 .
+\end{equation}
+For the sum over the removed occurrence, the normal equation
+and the definition of \(M\) give
+\[
+ b\sum_j\ell_j=r,\quad b\sum_j\gamma_{pj}^2=\ell_p,\quad
+ b\sum_j\gamma_{pj}u_j=0,\quad b\sum_j\norm{u_j}^2=Q .
+\]
+Consequently \eqref{eq:det-exchange} and
+\eqref{eq:res-exchange} yield
+\begin{align*}
+ \sum_j H_j/b
+ &=\frac{Q}{h}\bigl((s-r+1)\ell_p-sr\bigr)
+     +(s-r)\norm{u_p}^2-sQ-Q\ell_p\\
+ &=(s-r)\norm{u_p}^2-sQ(1+r/h).
+\end{align*}
+The exponent \(h=s-r+1\) is chosen precisely to cancel
+\(\ell_p\). Since \(Q\le1\) and the sum is nonpositive, this
+proves \eqref{eq:regression}. Finally, for \(a\in\R^r\),
+\[
+ (a,La)=b\sum_j (x_j\T M^{-1}a)(x_j,y_j),
+\]
+so the graph belongs to the joint span of the selected pairs.
+\end{proof}
+
+\section{From regression to flats}\label{sec:geometry}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By a translation and a choice of orthonormal coordinates, write
+\(F=\R^q\times\{0\}\) and \(p_i=(v_i,e_i)\). Let \(a_i=(1,v_i)\)
+be its homogeneous feature vector. Define
+\begin{gather*}
+ A=\Span\{a_i:i\in I\},\qquad W=\Span\{a_i:e_i=0\}\subseteq A,\\
+ R=\dim A,\qquad z=\dim W,\qquad r=R-z .
+\end{gather*}
+Keep \(z\) zero-residual input points whose features span \(W\).
+They are the anchors. Identify \(A/W\) with \(\R^r\) by any
+linear isomorphism and write \(\pi:A\to\R^r\) for the quotient
+map in these coordinates. For \(e_i\ne0\) set
+\[
+  x_i=\frac{\pi a_i}{\norm{e_i}},\qquad
+  y_i=\frac{e_i}{\norm{e_i}} .
+\]
+The \(x_i\) span \(\R^r\), and the \(y_i\) have norm one. For
+\(r>0\) apply Lemma~\ref{lem:regression} with
+\(s=r+\lceil r/\eps\rceil\) and retain the observations in its
+support. If \(r=0\), no further points are needed, and \(L\pi\)
+below is the zero map.
+
+Every \((a,L\pi a)\), \(a\in A\), is in the linear span of the
+selected homogeneous input vectors \((a_i,e_i)\). To see this,
+represent \((\pi a,L\pi a)\) as a linear combination of the
+selected normalized pairs. Undo the normalization using the
+nonzero \(\norm{e_i}\). The resulting combination has the
+desired residual coordinates and the desired features modulo
+\(W\). Its remaining discrepancy has the form \((w,0)\) with
+\(w\in W\), furnished by the anchors.
+
+The slice of this graph at first feature coordinate \(1\) gives a
+flat \(G\subseteq\aff(S)\) of dimension \(R-1\le q\). For each
+\(p_i\) it contains the point with the same feature and residual
+coordinate \(L\pi a_i\). If \(e_i=0\), this residual is zero.
+Otherwise \eqref{eq:regression} gives
+\[
+ \dist(p_i,G)
+ \le \norm{e_i-L\pi a_i}
+ =\norm{e_i}\,\norm{y_i-Lx_i}
+ \le(1+\eps)\norm{e_i}.
+\]
+The number of selected points is at most \(R+\lceil r/\eps\rceil\).
+If \(\dim \aff(P)\ge q\) and \(R-1<q\), enlarge \(G\) by taking
+successive affine spans with input points outside the current
+flat, adding at most \(q+1-R\) points and never increasing any
+distance. The claimed bound follows since \(R\le q+1\).
+The linear proof uses \(a_i=v_i\) without slicing; it starts with
+a flat of dimension \(R\), possibly \(R=0\), and the same
+enlargement argument applies.
+\end{proof}
+
+\begin{proposition}[Computing a support given the reference flat]
+\label{prop:local}
+For rational input points, a rational reference flat, and
+rational \(0<\eps\le1\), a deterministic algorithm polynomial in
+the input bit length attains the pointwise bound in
+\eqref{eq:main} with support at most
+\(q+1+\lceil2(q+1)/\eps\rceil\). The linear version uses at most
+\(q+\lceil2q/\eps\rceil\) points.
+\end{proposition}
+
+\begin{proof}
+It suffices to find a multiset of positive score
+\(\det(M)Q^h\) with no exchange improving it by a factor larger
+than \(1+\eta\). Start with the padded feature-basis selection
+from Lemma~\ref{lem:regression}; handle the exact-fit case there
+separately. At termination, \eqref{eq:H} holds with right side
+\(\eta Q/h\). Summing the \(s\) inequalities in the same way
+gives
+\[
+ \norm{u_p}^2
+ \le\frac{s(s+1)+\eta s^2}{(s-r)(s-r+1)}
+ \le(1+\eta)\left(1+\frac{r}{s-r}\right)^2 .
+\]
+Take \(\eta=\eps/2\) and \(s-r=\lceil 2r/\eps\rceil\).
+Then \(\sqrt{1+\eta}(1+r/(s-r))\le (1+\eps/4)(1+\eps/2)\le1+\eps\).
+If \(s\ge |P|\), keep all input points and project the
+reference flat orthogonally onto their affine or linear span.
+This cannot increase any input distance and can be followed by
+an enlargement to dimension \(q\) when appropriate. Otherwise
+\(s<|P|\) and \(1/\eps<|P|\), so the iteration bound below
+remains polynomial even for a binary encoding of \(\eps\).
+
+The scores can be computed exactly with rational arithmetic.
+Use rational coordinates on the feature spaces and their
+quotient, and compute the orthogonal projections onto the given
+rational flat in the original ambient coordinates. Each outer
+product in the joint Gram matrix has the rational denominator
+\(\norm{e_i}^2\), not \(\norm{e_i}\). The determinant and the
+least-squares residual are computed from these blocks by
+elimination. The sizes of the rational numerators and
+denominators, including in \(Q^h\), are polynomial in the input
+bit length and \(s\). Hence the logarithms of all positive
+scores are bounded in magnitude by a polynomial. An improving
+exchange increases the logarithm by more than
+\(\log(1+\eta)\), so only polynomially many exchanges can occur.
+Searching all \(s|P|\) exchanges at each step is polynomial as
+well. In either affine or linear coordinates the fitted graph
+is rational, since the common inverse scaling of \(x_i,y_i\)
+cancels in the Gram blocks. The additional steps in
+Section~\ref{sec:geometry} use only elimination.
+\end{proof}
+
+The proposition does not find a globally optimal reference flat.
+Its guarantee concerns the step of compressing a supplied fit;
+in particular it does not assert an efficient solution of the
+unknown-reference part of~\cite[Question~1.12]{WY25}.
+
+\section{Lower bounds and the median}\label{sec:lower}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lower}]
+Let \(R=q+1\). For each \(1\le i\le R\), take \(N>s\) vertices
+of a centered regular simplex of unit circumradius in a private
+noise space \(U_i\). Take all \(U_i\) mutually orthogonal. In a
+separate feature space with orthonormal basis \(e_1,\ldots,e_R\)
+give the \(i\)-th group the common center \(M e_i\), where
+\(M>0\). Thus its points are \(M e_i+v\), \(v\in U_i\) a simplex
+vertex. The affine span \(F\) of the centers is a \(q\)-flat
+at distance \(1\) from every point.
+
+Let \(S\) have at most \(s\) points, and let \(s_i\) be its count
+in group \(i\). If some group is missed, its points have
+distance at least \(M\) from \(\aff(S)\), using only feature
+coordinate \(i\). For \(M>R(1+\eps)\), this already gives a
+strict gap for the mean distance, hence for all normalized
+power means.
+
+Otherwise fix an unselected vertex \(v\) in group \(i\), and
+write \(\lambda\in\R\) for the sum of the coefficients in that
+group in an affine combination of \(S\).
+In \(U_i\), the vector \(v\) and the sum of the \(s_i\) selected
+vertices are each perpendicular to all differences between
+selected vertices. This follows from the common inner product
+\(-1/(N-1)\) between distinct simplex vertices. Thus for fixed
+\(\lambda\), equal coefficients \(\lambda/s_i\) minimize the
+squared error in \(U_i\), even among signed coefficients. Ignoring
+all but these noise coordinates and feature coordinate \(i\),
+the squared distance from \(M e_i+v\) to \(\aff(S)\) is at least
+\begin{equation}\label{eq:lower}
+ \min_{\lambda\in\R}
+ \left\{M^2(1-\lambda)^2+
+       \left\lVert v-\frac{\lambda}{s_i}
+                   \sum_{u\in S_i}u\right\rVert^2\right\},
+\end{equation}
+where \(S_i\) denotes the selected simplex vertices in group \(i\).
+For fixed \(N\) the minimum tends as \(M\to\infty\) to the
+squared noise error at \(\lambda=1\). For example, the minimizer
+has \(|1-\lambda|=O(1/M)\) by comparison with \(\lambda=1\).
+The value of the noise error there is
+\begin{equation}\label{eq:simplex}
+  \left\lVert v-\frac1{s_i}\sum_{u\in S_i}u\right\rVert^2
+      =\frac{N}{N-1}\left(1+\frac1{s_i}\right).
+\end{equation}
+Indeed, the inner product of \(v\) with the selected average is
+\(-1/(N-1)\). That average has squared norm
+\((N-s_i)/(s_i(N-1))\).
+
+For each profile of positive \(s_i\), at least \(N-s_i\) points
+in group \(i\) satisfy this bound in the limit. There are only
+finitely many profiles with \(\sum_i s_i\le s\). The bounds
+\eqref{eq:lower}--\eqref{eq:simplex} depend only on these
+counts, not on the chosen vertices. For sufficiently large \(N\)
+and then \(M\) large depending on \(N\), the mean distance is
+bounded below, up to an arbitrarily small error, by
+\[
+  \frac1R\sum_i\sqrt{1+\frac1{s_i}}
+       \ \ge\ \sqrt{1+\frac{R}{s}} .
+\]
+The inequality is Jensen's inequality for the decreasing convex
+function \(x\mapsto\sqrt{1+1/x}\) on \(x>0\). Since the last
+quantity is strictly larger than \(1+\eps\), finite \(N\) and
+\(M\) suffice. All normalized power means with exponent at least
+one are at least the mean distance, while the reference power
+means are all one. For the linear version use \(R=q\) groups
+and let \(F\) be the linear span of the centers. The proof of
+\eqref{eq:lower} did not require that the coefficients in all
+groups add to one, so it applies unchanged to the linear span.
+\end{proof}
+
+For \(q=0\) the regular simplex is already the basic example of
+Kerber and Raghvendra~\cite[\S3]{KR15}. In this case the exact
+worst-case size for \(\rho\le2\) agrees with that lower bound.
+The Euclidean median, \(\rho=1\), was also asked separately
+at the 2015 CCCG open-problem session~\cite{OR15}. The proof
+uses the classical inverse-distance barycenter equation for the
+median~\cite{W37}; when \(\rho=2\), the sample variance identity
+is the familiar centroid-sampling estimate~\cite{IKI94}. For
+\(\rho=1\) and a single support point, the \(\sqrt{2}\) ratio
+is the classical minimum-star bound of Fekete and
+Meijer~\cite{FM00}.
+
+\begin{corollary}[Exact size for a supported center]\label{cor:median}
+For \(1\le\rho\le2\) and tolerance \(\eps>0\), the smallest
+universal support size for a \((1+\eps)\)-approximate weighted
+Euclidean center for the \(\ell_\rho\) objective is
+\[
+       \left\lceil\frac{1}{2\eps+\eps^2}\right\rceil.
+\]
+In the upper bound the center can be taken in the convex hull of
+its support; the lower bound holds even for the affine hull.
+\end{corollary}
+
+\begin{proof}
+Discard zero weights. If none remain, any single input point
+suffices. Let \(m\) minimize the weighted sum of the \(\rho\)-th
+powers of the distances. If \(m\) is an input point, that point
+suffices. Otherwise \(r_i=\norm{p_i-m}>0\) and the gradient
+equation says \(m\) is the barycenter for weights
+\(w_i r_i^{\rho-2}\). Set \(A=\sum_i w_i r_i^\rho\) and
+\(B=\sum_i w_i r_i^{\rho-2}\). Draw \(\ell\) independent points
+with probabilities \(w_i r_i^{\rho-2}/B\), and let \(x\) be
+their mean. Their variance about \(m\) is \(A/B\), so some
+realization has
+\(\norm{x-m}^2\le \E\norm{x-m}^2=A/(B\ell)\).
+For this realization, use concavity of \(t^{\rho/2}\) applied to
+\(\norm{p_i-x}^2/r_i^2\) with probabilities \(w_i r_i^\rho/A\),
+then use the barycenter identity:
+\begin{align*}
+  \frac{\sum_i w_i\norm{p_i-x}^\rho}{A}
+  &\le \left(\frac{\sum_i w_i r_i^{\rho-2}
+                        \norm{p_i-x}^2}{A}\right)^{\rho/2} \\
+  &=\left(1+\frac{B\norm{x-m}^2}{A}\right)^{\rho/2}
+  \le(1+1/\ell)^{\rho/2}.
+\end{align*}
+Choose \(\ell=\lceil 1/(2\eps+\eps^2)\rceil\). The mean uses
+at most \(\ell\) distinct points. Theorem~\ref{thm:lower}
+with \(q=0\) proves necessity: failure for any smaller positive
+integer support is strict even on the whole affine span.
+\end{proof}
+
+\section{Simultaneous dimension reduction}
+
+The support bound gives the linear dependence on flat dimension
+sought in~\cite[\S3]{KR15}. The distinction from the
+single-instance dimension reduction of Charikar and
+Waingarten~\cite{CW25} is the quantifier: here the same map works
+for every subset of the input.
+
+\begin{corollary}\label{cor:dim}
+For a set of \(n\) points, \(q\ge0\), and \(0<\eps\le1\), a
+normalized Gaussian linear map to
+\[
+       t=O\!\left(\frac{(q+1)\log(2n)}{\eps^3}\right)
+\]
+dimensions, with probability at least \(0.9\), preserves the
+optimal \(\ell_\rho\) cost of fitting at most \(k\) affine
+flats of dimension at most \(q\) within a factor \(1\pm\eps\),
+simultaneously for every subset of the input, every \(k\ge1\),
+and every \(1\le\rho\le\infty\). The same event works for
+nonnegative weights.
+\end{corollary}
+
+\begin{proof}
+Put \(\alpha=\eps/4\) and \(s=q+1+\lceil(q+1)/\alpha\rceil\).
+The standard oblivious Euclidean subspace embedding bound and a
+union bound give one event on which the map preserves norms to
+\(1\pm\alpha\) on every span of at most \(s+1\) input vectors:
+each span has dimension at most \(s+1\), and the number of spans
+considered is at most \((n+1)^{s+1}\). The target dimension
+\(O(\alpha^{-2}(s+1)\log(2n))\) gives the stated probability.
+
+For a flat \(G\) contained in the affine span of at most \(s\)
+original points, each query displacement \(p-g\), \(g\in G\),
+lies in one of these subspaces. Taking the infimum over \(g\)
+therefore preserves each distance to \(G\) within \(1\pm\alpha\).
+Apply Theorem~\ref{thm:main} to a best reference fit for any
+chosen subset of the original data: a supported fit then maps
+to a fit with cost at most \((1+\alpha)^2\) times the original
+optimum. Conversely apply the theorem in the image. The
+supported image flat lifts to the affine span of its original
+support because the map is injective on their linear span.
+The original optimum is bounded above by the lifted cost,
+which is at most \((1+\alpha)/(1-\alpha)\) times the image
+optimum. One may also compare to arbitrarily near-optimal
+reference fits in both directions and take infima. For the
+chosen \(\alpha\), these two inequalities imply the
+\(1\pm\eps\) comparison. They hold for every objective in the
+statement because they derive from inequalities of individual
+distances.
+
+For more than one flat, partition the chosen subset by
+assignment to the flats. The optimum is the minimum over
+partitions into at most \(k\) nonempty parts of the aggregate of
+the optimal one-flat costs of those parts, using the same
+\(\ell_\rho\) aggregation (or a maximum for \(\rho=\infty\)).
+The common embedding event gives the claimed comparison for
+every partition and thus for the minima.
+\end{proof}
+
+\section*{Formal companion}
+The accompanying Lean 4 certificate checks the scalar rank-two
+expansion, the shifted cofactor cancellation and finite output
+sum, the score's tangent inequality, the finite leverage
+cancellation, and the exact-max residual bound with its simpler
+squared approximation factor, over explicitly stated
+ordered-ring laws. Its main declaration is
+\texttt{finiteExchangeCertificate}. The matrix determinant and
+Schur-complement interpretation, the maximizing selection,
+the approximate local-search argument, and the geometric
+arguments are proved in this paper rather than in the certificate.
+
+\section*{AI Usage Declaration}
+I used GPT 6.3 Astra at its Max reasoning setting for literature
+exploration, developing and checking proofs, preparing the
+formal companion, and drafting the exposition. Gemini 4 Neon
+reviewed the manuscript and edited the exposition.
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+\end{document}

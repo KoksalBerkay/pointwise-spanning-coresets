@@ -1,0 +1,11 @@
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+'SpanningCoreset.rankTwoIncrement' depends on axioms: [propext]
+'SpanningCoreset.borderedExchange' depends on axioms: [propext]
+'SpanningCoreset.tangentFromScore' depends on axioms: [propext]
+'SpanningCoreset.cancellation' depends on axioms: [propext]
+'SpanningCoreset.summedBound' depends on axioms: [propext]
+'SpanningCoreset.finiteExchangeCertificate' depends on axioms: [propext]
+'SpanningCoreset.shiftedCofactorCancellation' depends on axioms: [propext]
+'SpanningCoreset.vectorResidualIncrement' depends on axioms: [propext]
+'SpanningCoreset.normalizedSquaredBound' depends on axioms: [propext]
+9 transitive audit entries checked; only standard axioms.
